@@ -9,9 +9,10 @@ import { bio, citedOn, contact, hero, links, meta, papers, path, projects, recog
 const job = path.find((p) => p.kind === 'job' && p.to === undefined)!;
 const name = hero.title[0];
 const asOf = fmt(new Date(citedOn));
+const citationSource = `Citations and h-index from Google Scholar, ${asOf}.`;
 const facts = (site: URL) => [
   `- Role: ${job.role}, ${job.where}`,
-  `- Research: ${research.stats.map((s) => `${s.value} ${s.label}`).join(', ')} (Google Scholar, ${asOf})`,
+  `- Research: ${research.stats.map((s) => `${s.value} ${s.label}`).join(', ')}. ${citationSource}`,
   `- Website: ${site.href}`,
   `- Email: ${links.email}`,
 ];
@@ -133,7 +134,7 @@ export function researchMd(site: URL) {
   return [
     '# Research',
     '',
-    `${name}: all ${papers.length} peer-reviewed papers, newest first. ${research.stats.map((s) => `${s.value} ${s.label}`).join(' · ')} (Google Scholar, ${asOf}).`,
+    `${name}: all ${papers.length} peer-reviewed papers, newest first. ${research.stats.map((s) => `${s.value} ${s.label}`).join(' · ')}. ${citationSource}`,
     '',
     `Page: ${url(site, '/research/')}`,
     '',
