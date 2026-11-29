@@ -124,6 +124,7 @@ export function initRace(reduced: boolean) {
   let elapsed = 0;
   let paused = false;
   let manualMorph = false;
+  let touchStart = false;
   let pointer: [number, number] | null = null;
   let probe: Vec | null = null;
   let seen = false;
@@ -189,6 +190,7 @@ export function initRace(reduced: boolean) {
 
   function start(from = sf.start) {
     opts = optNames.map((n) => newOpt(n, from));
+    touchStart = false;
     done = 0;
     owed = 0;
     labelAt.clear();
@@ -408,14 +410,19 @@ export function initRace(reduced: boolean) {
 
     // the optimizers: a path with more contrast toward the head
     const heads: { o: Opt; x: number; y: number; a: number }[] = [];
+    let startMarker: [number, number] | undefined;
     if (trail > 0.01) {
       const [s0, s1] = at(opts[0].path[0][0], opts[0].path[0][1]);
       const sa = trail;
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = dpr;
-      ctx.globalAlpha = sa * 0.8;
-      ring(s0, s1, 3 * dpr);
-      tags.push({ text: 'start', x: s0 - 9 * dpr, y: s1 + 11 * dpr, col: ink, a: sa, mark: [s0, s1] });
+      if (touchStart) {
+        startMarker = [s0, s1];
+      } else {
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = dpr;
+        ctx.globalAlpha = sa * 0.8;
+        ring(s0, s1, 3 * dpr);
+      }
+      tags.push({ text: 'start', x: s0 - 9 * dpr, y: s1 + (touchStart ? 16 : 11) * dpr, col: ink, a: sa, mark: [s0, s1] });
       // each path is stroked in a few runs, brighter toward the head and dimmer where the surface
       // hides it; one stroke per run, so dense stretches do not pile up into a bar of light
       ctx.globalCompositeOperation = 'source-over';
@@ -536,6 +543,16 @@ export function initRace(reduced: boolean) {
       for (let n = 0; n < 12 && hit(); n++) y += LH;
       label(t.text, x, y, t.col, a);
     }
+    // A tap has no hover reticle. Keep its selected point above the trails and labels.
+    if (startMarker) {
+      ctx.globalAlpha = trail;
+      ctx.strokeStyle = paper;
+      ctx.lineWidth = 4 * dpr;
+      ring(...startMarker, 6 * dpr);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5 * dpr;
+      ring(...startMarker, 6 * dpr);
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -572,9 +589,10 @@ export function initRace(reduced: boolean) {
     }
   }
 
-  function restart(from?: Vec) {
+  function restart(from?: Vec, tapped = false) {
     manualMorph = false;
     start(from);
+    touchStart = tapped;
     if (reduced) run(sf.steps);
     phase = 'race';
     elapsed = 0;
@@ -650,7 +668,10 @@ export function initRace(reduced: boolean) {
     });
     canvas.addEventListener('click', (e) => {
       const p = pickAt(e.offsetX * dpr, e.offsetY * dpr);
-      if (p) restart(p);
+      const tapped = e instanceof PointerEvent && e.pointerType
+        ? e.pointerType === 'touch'
+        : matchMedia('(pointer: coarse)').matches;
+      if (p) restart(p, tapped);
     });
   });
 }
