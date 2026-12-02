@@ -168,6 +168,12 @@ export const systems: System[] = [
 
 export const projects = [
   {
+    name: 'Writing Gym',
+    text: 'Teaches a coding agent your technical writing taste. You score one sentence from 1 to 4, then check what the agent thinks it learned on fresh sentences it wrote. Local, over a shell command or MCP.',
+    year: '2026',
+    href: 'https://github.com/fenil210/writing-gym',
+  },
+  {
     name: 'roadtest',
     text: 'Tests an AI agent before release against an HTTP endpoint, a Python function or a command. Write scenarios in YAML and check results with code and a judge model. A failed gate fails CI. Available on PyPI.',
     year: '2026',
