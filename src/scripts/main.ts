@@ -1,3 +1,4 @@
+import { initStageField } from './field';
 import { initMatrix } from './matrix';
 import { initRace } from './race';
 
@@ -22,6 +23,7 @@ document.querySelectorAll<SVGSVGElement>('svg.axo').forEach((svg) => sizeIO.obse
 /* ───────── work: sticky diagrams and draw-on ───────── */
 
 if (!reduced) initSystemMotion();
+initStageField(reduced);
 
 function initSystemMotion() {
   const systems = document.querySelector<HTMLElement>('.systems');
