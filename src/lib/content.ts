@@ -18,7 +18,7 @@ export const meta = {
     'Fenil Ramoliya builds AI agents and the systems they run on. Software Engineer, AI at Cactus Communications, with 28 peer-reviewed papers.',
 };
 
-// the short biography: the experience section's dek, the structured data's description and llms.txt's summary
+// shared by the structured data and llms.txt
 export const bio =
   'Fenil Ramoliya is a Software Engineer, AI at Cactus Communications, working mostly on Paperpal. The work is AI agents and the systems they run on: harnesses and runtimes, tools and protocols, and the infrastructure under them. Fenil has a B.Tech in Computer Science and Engineering from Nirma University and 28 peer-reviewed papers.';
 
@@ -125,7 +125,7 @@ export const systems: System[] = [
     figNo: '5',
     name: 'Batch LLM pipelines',
     body:
-      'Not every model call has a person waiting on it. Some work is thousands of items scored, labelled or extracted in one run. The pipelines I have worked on are built to be cheap to run, safe to interrupt and easy to audit.',
+      'Not every model call has a person waiting on it. I’ve worked on batch pipelines that score, label or extract data from thousands of items in one run.',
     inside: [
       'Jobs submitted through an API, with inputs and results kept in object storage.',
       'A queue feeding containerised workers that scale with its depth, and to zero between runs.',

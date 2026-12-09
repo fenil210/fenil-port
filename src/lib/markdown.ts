@@ -104,8 +104,6 @@ export async function full(site: URL) {
     '',
     '## Experience',
     '',
-    bio,
-    '',
     ...path.map((p) => `- ${p.role}, ${p.where}, ${p.when}`),
     '',
     '### Recognition',

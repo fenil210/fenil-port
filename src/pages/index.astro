@@ -7,7 +7,7 @@ import Base from '../layouts/Base.astro';
 import { articles, fmt, href, iso } from '../lib/articles';
 import { atlas, indiaRegionName } from '../lib/atlas';
 import { drawGlobe, SIZE, VIEW } from '../lib/globe';
-import { bio, citedOn, contact, hero, links, meta, papers, path, projects, recognition, research, systems, travel } from '../lib/content';
+import { citedOn, contact, hero, links, meta, papers, path, projects, recognition, research, systems, travel } from '../lib/content';
 import { graph } from '../lib/schema';
 import { optNames } from '../scripts/descent';
 import { GLYPH, LABEL } from '../scripts/race';
@@ -193,7 +193,6 @@ const spans = [
 
       <section class="section wrap" id="experience">
         <h2 class="section-head">Experience</h2>
-        <p class="section-dek">{bio}</p>
         <div class="chart" data-t0={t0} data-t1={t1} style={`--now:${at(today)};--years:${t1 - t0}`}>
           <div class="chart-axis lane" aria-hidden="true">
             {
