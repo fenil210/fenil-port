@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import Imprint from '../components/Imprint.astro';
+import Attractor from '../components/Attractor.astro';
 import Figure from '../components/Figure.astro';
 import IndiaMap from '../components/IndiaMap.astro';
 import Matrix from '../components/Matrix.astro';
@@ -58,8 +61,12 @@ const spans = [
         <div class="wrap hero-grid">
         <div class="hero-copy">
           <!-- the space keeps the two lines one sentence for crawlers that ignore CSS -->
-          <h1 class="display">{hero.title.map((t) => <><span>{t}</span>{' '}</>)}</h1>
-          <p class="lede">{hero.lede}</p>
+          <h1 class="display"><span>{hero.title[0]}</span>{' '}<span class="night">{hero.title[1]}</span></h1>
+          <p class="night lede">{hero.lede}</p>
+          <div class="day introduction">
+            <p>{path[0].role} at <a href="#work">Paperpal</a></p>
+            <p>I started out writing <a href="#research">research papers</a>. Today, at <a href="#experience">Cactus Communications</a>, I build agents that help researchers review their manuscripts.</p>
+          </div>
           <ul class="hero-links">
             <li><a href={links.github} rel="me">GitHub</a></li>
             <li><a href={links.linkedin} rel="me">LinkedIn</a></li>
@@ -67,9 +74,11 @@ const spans = [
             <li><a href={links.x} rel="me">X</a></li>
           </ul>
         </div>
+        <Attractor />
         <figure class="race" id="fig-1" aria-label="Figure 1: SGD, Momentum, RMSProp and Adam descending a loss surface drawn in its own loss values.">
           <div class="race-art" data-nosnippet><canvas class="race-sharp" aria-hidden="true"></canvas></div>
           <figcaption>
+            <button type="button" class="day switch-plot" aria-controls="attractor">Back to the Lorenz attractor</button>
             <div class="race-head">
               <span class="race-name">Rosenbrock function</span>
               <span class="race-step"></span>
@@ -93,18 +102,26 @@ const spans = [
       </section>
 
       <section class="section wrap" id="work">
-        <h2 class="section-head">Systems in production</h2>
+        <h2 class="section-head"><span class="night">Systems in production</span><span class="day">What I build</span></h2>
 
         <div class="systems">
+          <div class="day system-picker" role="group" aria-label="Explore a system">
+            {systems.map((s, i) => (
+              <button type="button" aria-controls={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.short}</button>
+            ))}
+          </div>
           <div class="systems-list">
             {
               systems.map((s) => (
                 <article class="system" id={s.id}>
                   <div class="system-copy">
-                    <h3>{s.name}</h3>
-                    <p class="body">{s.body}</p>
-                    <ul class="inside">
-                      {s.inside.map((i) => <li>{i}</li>)}
+                    <h3><span class="night">{s.name}</span><span class="day">{s.question}</span></h3>
+                    <p class="body night">{s.body}</p>
+                    <p class="body day">{s.answer}</p>
+                    <button type="button" class="day expand" aria-expanded="false" aria-controls={s.id + '-details'}>Engineering details</button>
+                    <ul class="inside" id={s.id + '-details'}>
+                      {s.inside.map((i) => <li class="night">{i}</li>)}
+                      {s.details.map((i) => <li class="day">{i}</li>)}
                     </ul>
                     <p class="stack">{s.stack}</p>
                   </div>
@@ -122,6 +139,7 @@ const spans = [
       <section class="section wrap" id="research">
         <h2 class="section-head">Research</h2>
 
+        <p class="day section-dek">Can hospitals train a model together while keeping scans on site? I studied that question in a <a href="/research/#C1">paper on Parkinson’s disease and federated learning</a>. My other work covers explainable AI, connected devices and efficient deep learning.</p>
         <dl class="stats has-note">
           {
             research.stats.map((s) => (
@@ -134,6 +152,7 @@ const spans = [
         </dl>
 
         <p class="stats-note">Citations and h-index from <a href={links.scholar}>Google Scholar</a>, {fmt(new Date(citedOn))}.</p>
+        <button class="day expand" type="button" aria-expanded="false" aria-controls="fig-7">Explore papers by topic and year</button>
         <Matrix no="7" />
 
         <div class="papers">
@@ -157,12 +176,13 @@ const spans = [
       </section>
 
       <section class="section wrap" id="projects">
-        <h2 class="section-head">Projects</h2>
+        <h2 class="section-head"><span class="night">Projects</span><span class="day">Side projects</span></h2>
         <ol class="rows projects">
           {
             projects.map((p) => (
               <li>
                 <a href={p.href}>
+                  <Imprint name={p.name} />
                   <span class="row-year">{p.year}</span>
                   <span class="row-name">{p.name}</span>
                   <span class="row-text">{p.text}</span>
@@ -178,11 +198,13 @@ const spans = [
         <h2 class="section-head">Articles</h2>
         <ol class="rows notes">
           {
-            writing.map((w) => (
+            writing.map((w, i) => (
               <li>
                 <a href={href(w)}>
+                  {i === 0 && <Image class="day lead-cover" src={w.data.cover} width={800} alt={w.data.coverAlt} layout="none" />}
                   <time datetime={iso(w.data.date)}>{fmt(w.data.date)}</time>
                   <span class="row-name">{w.data.title}</span>
+                  {i === 0 && <span class="day row-text">{w.data.description}</span>}
                 </a>
               </li>
             ))
@@ -211,7 +233,7 @@ const spans = [
                 <li class:list={['stint', p.kind, p.to === undefined && 'current']}>
                   <p class="stint-label">
                     <span class="role">{p.role}</span>
-                    <span class="where">{p.where}</span>
+                    <span class="where"><span class="night">{p.where}</span><span class="day">{p.where.replace(' · ', ', ')}</span></span>
                     <span class="dates">{p.when}</span>
                   </p>
                   <div class="lane" aria-hidden="true">
@@ -235,7 +257,7 @@ const spans = [
               recognition.map((r) => (
                 <li>
                   <span class="what">{r.what}</span>
-                  <span class="where">{r.where}</span>
+                  <span class="where"><span class="night">{r.where}</span><span class="day">{r.where.replace(' · ', ' and ')}</span></span>
                 </li>
               ))
             }
@@ -245,7 +267,8 @@ const spans = [
 
       <section class="section wrap" id="travel">
         <h2 class="section-head">Travel</h2>
-        <p class="section-dek">{travel.dek}</p>
+        <p class="section-dek night">{travel.dek}</p>
+        <p class="section-dek day">You can usually tell where I’ve been from my camera roll. You’d have a hard time proving I was there.</p>
 
         <dl class="stats">
           <div><dt>{travel.countries.length}</dt><dd>countries abroad</dd></div>
@@ -253,6 +276,10 @@ const spans = [
           <div><dt>{travel.states.length}</dt><dd>states and union territories of India</dd></div>
         </dl>
 
+        <div class="day map-picker" role="group" aria-label="Choose a map">
+          <button type="button" aria-pressed="true" aria-controls="fig-9">Around the world</button>
+          <button type="button" aria-pressed="false" aria-controls="fig-10">Across India</button>
+        </div>
         <div class="atlas">
           <figure class="fig globe" id="fig-9">
             <div class="globe-frame" data-nosnippet>
@@ -313,12 +340,13 @@ const spans = [
       </section>
 
       <section class="section wrap contact" id="contact">
-        <h2 class="section-head">Contact</h2>
+        <h2 class="section-head"><span class="night">Contact</span><span class="day">Get in touch</span></h2>
         <p class="contact-mail">
           <a href={`mailto:${links.email}`}>{links.email.split('@')[0]}<wbr />@{links.email.split('@')[1]}</a>
+          <button class="day copy-email" type="button" aria-live="polite" hidden>Copy email</button>
         </p>
         <p class="intro">
-          {contact.intro}{' '}
+          <span class="night">{contact.intro}</span><span class="day">Working on agents, reading one of my papers or planning a trip? I’d love to hear from you.</span>{' '}
           <span class="clock" data-tz="Asia/Kolkata">{contact.home}</span>{' '}
           <a href={links.x} rel="me">Buzz me on X</a>.
         </p>

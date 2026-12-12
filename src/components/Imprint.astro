@@ -1,0 +1,20 @@
+---
+interface Props { name: string }
+const { name } = Astro.props;
+// Variations on a single stroked shape, like the orbits in the introduction.
+const marks: Record<string, [number, string, (i: number) => string]> = {
+  'Writing Gym': [9, 'M-16 12L-5 -12H16', i => `translate(${i * 1.4 - 6} ${i * 2 - 8})`],
+  roadtest: [8, 'M-22 2 Q-10 -21 0 -4T22 -2', i => `translate(0 ${i * 2.4 - 7})`],
+  Whorl: [15, 'M-7 0a7 21 0 1 0 14 0a7 21 0 1 0 -14 0', i => `rotate(${i * 12})`],
+  Refill: [8, 'M-19 0a19 19 0 0 0 38 0Z', i => `translate(0 ${i*2.6-19})`],
+  'mcp-doctor': [7, 'M-21 4H-8L-2 -10L4 9L10 -3H21', i => `translate(0 ${i*2.6 - 7})`],
+  'pocket-skills': [8, 'M-20 0L0 -10L20 0L0 10Z', i => `translate(0 ${i*3 - 10})`],
+  MemoraAI: [11, 'M-17 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0', i => `rotate(${i * 360 / 11}) scale(1.22)`],
+  'Database-MCP': [8, 'M-17 0a17 7 0 1 0 34 0a17 7 0 1 0 -34 0', i => `translate(0 ${i*3.7-13})`],
+  IntelliMarket: [8, 'M-13 16V-3L0 2L12 -16', i => `translate(${i*2.1-7} ${i-3})`],
+};
+const [count, shape, transform] = marks[name] ?? [9, 'M-14 -14H14V14H-14Z', (i: number) => `rotate(${i * 10})`];
+---
+<svg class="day imprint" viewBox="-25 -25 50 50" aria-hidden="true" stroke="currentColor" fill="none">
+  {Array.from({length: count}, (_, i) => <path d={shape} transform={transform(i)} />)}
+</svg>

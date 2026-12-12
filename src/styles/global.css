@@ -48,20 +48,6 @@
   color-scheme: dark;
 }
 
-:root[data-theme='light'] {
-  --paper: #ffffff;
-  --ink: #161616;
-  --ink-2: #505050;
-  --muted: #646464;
-  --faint: #919191;
-  --rule: #dedede;
-  --shade: #f3f3f3;
-  --accent: #2a37e8;
-  --tint: #dfe1fb;
-  --on-accent: #ffffff;
-  color-scheme: light;
-}
-
 /* ───────── base ───────── */
 
 *,

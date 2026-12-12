@@ -1,0 +1,18 @@
+<figure class="day attractor" id="attractor">
+  <canvas role="slider" tabindex="0" aria-label="Rotate the Lorenz attractor" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"></canvas>
+  <span class="rotation" aria-hidden="true"></span>
+  <figcaption>
+    <span>
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M12 2v20M6 17c-8-3-6-10 6-10s14 9 1 10m3-3-3 3 3 3"/>
+      </svg>
+      <span class="plot-name">Lorenz attractor</span> Drag to rotate
+    </span>
+    <button class="switch-plot" type="button" aria-controls="fig-1">Optimizer race</button>
+  </figcaption>
+</figure>
+
+<script>
+  import { initAttractor } from '../scripts/attractor';
+  initAttractor();
+</script>

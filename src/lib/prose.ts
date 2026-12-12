@@ -41,10 +41,12 @@ function lone(p: Element): { img: Element; wrap?: Element } | null {
   const kids = p.children.filter((c) => !blank(c));
   if (kids.length !== 1) return null;
   const [k] = kids;
-  if (isEl(k, 'img')) return { img: k };
-  if (isEl(k, 'a') && k.children.filter((c) => !blank(c)).length === 1 && isEl(k.children.find((c) => !blank(c)), 'img'))
-    return { img: k.children.find((c) => isEl(c, 'img')) as Element, wrap: k };
-  return null;
+  if (!isEl(k)) return null;
+  if (k.tagName === 'img') return { img: k };
+  if (k.tagName !== 'a') return null;
+  const contents = k.children.filter((c) => !blank(c));
+  const img = contents[0];
+  return contents.length === 1 && isEl(img, 'img') ? { img, wrap: k } : null;
 }
 
 const REFS = /^(references|refs|sources|source notes)\b/i;

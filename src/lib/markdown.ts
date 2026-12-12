@@ -163,7 +163,7 @@ export function researchMd(site: URL) {
 export function articleMd(site: URL, a: Article) {
   let n = 0;
   const stop = (s: string) => (/[.!?]["”’)]*$/.test(s) ? s : `${s}.`);
-  const fig = (alt: string, title?: string) => `*Figure ${++n}. ${[alt, title].filter(Boolean).map(stop).join(' ')}*`;
+  const fig = (alt: string, title?: string) => `*Figure ${++n}. ${[alt, title].filter((s): s is string => !!s).map(stop).join(' ')}*`;
   const body = (a.body ?? '')
     .replace(/\[!\[([^\]]*)\]\([^)\s]+(?:\s+"([^"]*)")?\)\]\(([^)]+)\)/g, (_, alt, title, link) => `${fig(alt, title)} (${link})`)
     .replace(/!\[([^\]]*)\]\([^)\s]+(?:\s+"([^"]*)")?\)/g, (_, alt, title) => fig(alt, title))

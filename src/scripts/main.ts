@@ -4,7 +4,37 @@ import { initRace } from './race';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-initRace(reduced);
+// The light introduction starts on the attractor. The race needs a visible
+// canvas to measure its character grid, including on a saved light visit.
+new ResizeObserver(([entry], observer) => {
+  if (!entry.contentRect.width) return;
+  observer.disconnect();
+  initRace(reduced);
+}).observe(document.querySelector('.race-art')!);
+
+const choices = [...document.querySelectorAll<HTMLButtonElement>('.system-picker button')];
+const panels = [...document.querySelectorAll<HTMLElement>('.system')];
+function selectPanel(index: number) {
+  panels.forEach((panel, i) => {
+    panel.classList.toggle('selected', index === i);
+    choices[i].setAttribute('aria-pressed', String(index === i));
+  });
+}
+function showLinkedPanel() {
+  const index = panels.findIndex(panel => location.hash === '#' + panel.id);
+  if (index < 0) return;
+  selectPanel(index);
+  if (document.documentElement.dataset.theme === 'light') document.querySelector('.system-picker')!.scrollIntoView();
+}
+selectPanel(0);
+showLinkedPanel();
+addEventListener('hashchange', showLinkedPanel);
+choices.forEach((button, i) => button.addEventListener('click', () => selectPanel(i)));
+document.querySelectorAll<HTMLButtonElement>('.expand').forEach(button => {
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+  });
+});
 
 /* ───────── figures ───────── */
 
@@ -66,14 +96,14 @@ function initSystemMotion() {
     const panel = panels.find((entry) => entry.system === visible?.target);
     if (!panel) return;
     current = panel;
-    if (!wide.matches) return;
+    if (!wide.matches || !systems?.classList.contains('has-stage')) return;
     showCurrent();
     draw(panel.svg);
   }, { rootMargin: '-45% 0px -45% 0px' });
 
   // Keep the figures with their entries on narrow screens and without JavaScript.
   const place = () => {
-    const staged = wide.matches;
+    const staged = wide.matches && document.documentElement.dataset.theme !== 'light';
     systems.classList.toggle('has-stage', staged);
     for (const panel of panels) {
       panel.figure.classList.toggle('stage-fig', staged);
@@ -89,6 +119,7 @@ function initSystemMotion() {
     sectionObserver.observe(system);
   }
   wide.addEventListener('change', place);
+  window.addEventListener('themechange', place);
 }
 
 /* reference chips ↔ figure parts */
@@ -241,4 +272,25 @@ if (clock) {
   const set = () => (clock.textContent = `It’s ${fmt.format(new Date())} here.`);
   set();
   setInterval(set, 30_000);
+}
+
+const maps = document.querySelectorAll<HTMLButtonElement>('.map-picker button');
+maps.forEach(choice => choice.addEventListener('click', () => {
+  maps.forEach(button => button.setAttribute('aria-pressed', String(choice === button)));
+}));
+
+const copyEmail = document.querySelector<HTMLButtonElement>('.copy-email');
+if (copyEmail && navigator.clipboard) {
+  copyEmail.hidden = false;
+  copyEmail.addEventListener('click', async () => {
+    const email = document.querySelector<HTMLAnchorElement>('.contact-mail a')!;
+    try {
+      await navigator.clipboard.writeText(email.textContent!.trim());
+      copyEmail.textContent = 'Copied';
+    } catch {
+      getSelection()?.selectAllChildren(email);
+      copyEmail.textContent = 'Select to copy';
+    }
+    setTimeout(() => { copyEmail.textContent = 'Copy email'; }, 2500);
+  });
 }

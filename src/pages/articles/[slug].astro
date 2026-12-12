@@ -1,5 +1,5 @@
 ---
-import { getImage } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { fmt, href, iso, mins, rendered, series } from '../../lib/articles';
 import { articleGraph } from '../../lib/schema';
@@ -68,6 +68,7 @@ const around = [
           <li><a href={x}>First published on X</a></li>
           <li><a href={`/articles/${a.id}.md`} type="text/markdown">Markdown</a></li>
         </ul>
+        <Image class="day article-cover" src={cover} width={1200} layout="none" alt={coverAlt} />
         <p class="resume" hidden><a href="#main"></a></p>
       </header>
 

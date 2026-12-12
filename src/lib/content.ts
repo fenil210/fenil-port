@@ -41,6 +41,10 @@ export interface System {
   figNo: string;
   legend: Legend;
   name: string;
+  short: string;
+  question: string;
+  answer: string;
+  details: string[];
   body: string;
   inside: string[];
   stack: string;
@@ -49,6 +53,14 @@ export interface System {
 export const systems: System[] = [
   {
     id: 'runtime',
+    short: 'Agent runtimes',
+    question: 'What happens when you close the tab?',
+    answer: 'A researcher can start a task, leave for lunch and come back to the result. I worked on the runtime that keeps the agent running independently of the browser. If it needs approval, it saves its place. A different worker can pick up from that exact step.',
+    details: [
+      'The supervisor builds a plan, gives each agent a scoped set of tools and decides which context to load, compress or discard.',
+      'A worker checkpoints every step, including requests for approval. The streaming API can disconnect without losing that state.',
+      'Agents run analysis code and generate files in a sandbox.',
+    ],
     fig: 'runtime',
     figNo: '2',
     name: 'Agent harnesses and runtimes',
@@ -75,6 +87,14 @@ export const systems: System[] = [
   },
   {
     id: 'fan-out',
+    short: 'Multi-agent systems',
+    question: 'When should one agent ask for help?',
+    answer: 'A single manuscript can need several kinds of review. I worked on an orchestrator that sends independent questions to specialist agents in parallel, checks their answers against a schema and brings the results back together.',
+    details: [
+      'Each specialist gets its own model and context budget. The slowest specialist sets the pace for the group.',
+      'The orchestrator validates typed results before passing them downstream.',
+      'Traces connect each tool call to its agent. We put reusable instructions first and account for cache discounts when measuring cost.',
+    ],
     fig: 'fanout',
     figNo: '3',
     name: 'Multi-agent architecture',
@@ -97,6 +117,14 @@ export const systems: System[] = [
   },
   {
     id: 'mcp',
+    short: 'MCP servers',
+    question: 'How does a chat assistant work with a large file?',
+    answer: 'I helped build MCP servers for the OpenAI and Anthropic marketplaces. Files travel straight to storage. The assistant gets a handle to the job, checks on its progress and shows the result inside the conversation.',
+    details: [
+      'The server verifies each OAuth token with the identity provider and issues presigned upload URLs.',
+      'A small set of tools lets the model start a job and check its status while it runs.',
+      'Interactive results inherit the host app’s theme.',
+    ],
     fig: 'protocol',
     figNo: '4',
     name: 'MCP servers',
@@ -121,6 +149,14 @@ export const systems: System[] = [
   },
   {
     id: 'batch',
+    short: 'Batch pipelines',
+    question: 'What if a job fails halfway through?',
+    answer: 'I worked on pipelines that score, label or extract data from thousands of items. Workers record each result with its rationale. When a run fails, we can retry just the unfinished items and still inspect every decision.',
+    details: [
+      'An API accepts the job and stores the inputs and results in object storage.',
+      'The queue depth determines how many worker containers to run. Between batches that number falls to zero.',
+      'A larger model handles difficult judgements. A smaller one handles routine cases and retries.',
+    ],
     fig: 'batch',
     figNo: '5',
     name: 'Batch LLM pipelines',
@@ -144,6 +180,14 @@ export const systems: System[] = [
   },
   {
     id: 'platform',
+    short: 'Model platform',
+    question: 'How do you switch models without rewriting every app?',
+    answer: 'I worked on a shared API for text and image models that handles about 1.2 million requests a day. Teams can shift a small share of traffic to a new model, measure it and roll back from one place. It supports streaming, synchronous, asynchronous and batch requests.',
+    details: [
+      'The API routes requests to both proprietary models and models we serve in-house.',
+      'We put stable instructions first and check cache hits on each request. Work that can wait goes through the batch API.',
+      'Workload identity, rate limits and concurrency controls let the gateway queue bursts of traffic.',
+    ],
     fig: 'gateway',
     figNo: '6',
     name: 'Model platform',

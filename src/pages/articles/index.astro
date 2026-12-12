@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { fmt, href, iso, mins, rendered, series } from '../../lib/articles';
 import { articlesGraph } from '../../lib/schema';
@@ -21,7 +22,8 @@ const posts = list.map((a) => ({ title: a.data.title, description: a.data.descri
   <main id="main">
     <section class="wrap page-head" id="top">
       <h1 class="display">Articles</h1>
-      <p class="lede">
+      <p class="day lede">I write about engineering decisions I’ve had to make, from what an agent should remember to how long a person will wait for a response.</p>
+      <p class="night lede">
         Writing on AI engineering: when to use an agent, how to manage its context, how to orchestrate subagents, and what the
         vocabulary means.
       </p>
@@ -34,6 +36,7 @@ const posts = list.map((a) => ({ title: a.data.title, description: a.data.descri
             list.map((a) => (
               <li>
                 <a href={href(a)}>
+                  <Image class="day cover" src={a.data.cover} alt="" width={540} layout="none" />
                   <time datetime={iso(a.data.date)}>{fmt(a.data.date)}</time>
                   <span class="shelf-text">
                     <span class="row-name">{a.data.title}</span>
