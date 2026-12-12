@@ -1,6 +1,6 @@
 ---
 title: "System One Extraction Models"
-description: "Cloudflare’s Clairic launched with no output tokens. A month later, it was generating tokens again. What changed, and when does it beat asking an LLM for JSON?"
+description: "Cloudflare’s Clairic launched without output tokens. A month later it was generating them again. Here’s why, and how to test it against your own JSON prompts."
 date: "2026-12-07"
 x: "https://x.com/fenillramoliya/status/2129979935737721091"
 cover: "./cover.jpg"
