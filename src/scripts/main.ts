@@ -4,13 +4,7 @@ import { initRace } from './race';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// The light introduction starts on the attractor. The race needs a visible
-// canvas to measure its character grid, including on a saved light visit.
-new ResizeObserver(([entry], observer) => {
-  if (!entry.contentRect.width) return;
-  observer.disconnect();
-  initRace(reduced);
-}).observe(document.querySelector('.race-art')!);
+initRace(reduced);
 
 const choices = [...document.querySelectorAll<HTMLButtonElement>('.system-picker button')];
 const panels = [...document.querySelectorAll<HTMLElement>('.system')];

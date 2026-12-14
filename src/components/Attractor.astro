@@ -1,16 +1,82 @@
-<figure class="day attractor" id="attractor">
-  <canvas role="slider" tabindex="0" aria-label="Rotate the Lorenz attractor" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"></canvas>
-  <span class="rotation" aria-hidden="true"></span>
+<figure class="day attractor" id="attractor" aria-label="Interactive curves">
+  <div class="plot">
+    <canvas role="slider" tabindex="0" aria-label="Rotate the curve" aria-describedby="plot-hint" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0"></canvas>
+    <canvas class="previous" aria-hidden="true"></canvas>
+    <span class="rotation" aria-hidden="true"></span>
+  </div>
   <figcaption>
-    <span>
-      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-        <path d="M12 2v20M6 17c-8-3-6-10 6-10s14 9 1 10m3-3-3 3 3 3"/>
-      </svg>
-      <span class="plot-name">Lorenz attractor</span> Drag to rotate
+    <span class="caption">
+      <span class="plot-name" aria-live="off">Lorenz attractor</span>
+      <span id="plot-hint">Drag to rotate</span>
     </span>
-    <button class="switch-plot" type="button" aria-controls="fig-1">Optimizer race</button>
+    <button type="button" class="prev" aria-label="Previous curve">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6" /></svg>
+    </button>
+    <button type="button" class="playback" aria-label="Pause slideshow">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path class="pause" d="M7 4v12M13 4v12" />
+        <path class="play" d="M6 4v12l10-6Z" />
+      </svg>
+    </button>
+    <button type="button" class="next" aria-label="Next curve">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" /></svg>
+    </button>
   </figcaption>
 </figure>
+
+<style>
+  .attractor { min-width: 0; }
+  .plot { position: relative; aspect-ratio: 1.28; overflow: clip; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  canvas:focus-visible { outline-offset: -3px; }
+  canvas:active { cursor: grabbing; }
+  .previous { opacity: 0; pointer-events: none; background: var(--paper); }
+  .rotation { display: none; }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 8px 5% 0;
+    font: 400 12px/1.45 var(--mono);
+  }
+  .caption { margin-right: auto; }
+  .plot-name { display: block; color: var(--ink); font-weight: 500; }
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .playback:not(.paused) .play, .playback.paused .pause { display: none; }
+  @media (hover: hover) {
+    button:hover { color: var(--accent); }
+    canvas:active ~ .rotation {
+      position: absolute;
+      inset: 0 auto auto 0;
+      pointer-events: none;
+      display: block;
+      background: var(--ink);
+      color: white;
+      font: 12px var(--mono);
+      padding: 4px 8px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button svg { transition: transform 140ms var(--ease); }
+    button:active svg { transform: scale(.9); }
+  }
+  @media (max-width: 760px) {
+    .attractor { width: min(100%, 480px); margin: auto; }
+    figcaption { margin: 4px -10px 0 0; }
+  }
+</style>
 
 <script>
   import { initAttractor } from '../scripts/attractor';

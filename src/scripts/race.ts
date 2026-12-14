@@ -61,6 +61,19 @@ export function initRace(reduced: boolean) {
   const box = fig?.querySelector<HTMLElement>('.race-art');
   const canvas = box?.querySelector<HTMLCanvasElement>('canvas.race-sharp');
   if (!fig || !box || !canvas) return;
+  // A theme change can hide the grid while its font loads. Wait for a
+  // visible box after the font settles before allocating the simulation.
+  const family = getComputedStyle(document.documentElement).getPropertyValue('--mono');
+  document.fonts.load(`10px ${family}`).catch(() => []).then(() => {
+    new ResizeObserver(([entry], observer) => {
+      if (!entry.contentRect.width || !entry.contentRect.height) return;
+      observer.disconnect();
+      startRace(reduced, fig, box, canvas);
+    }).observe(box);
+  });
+}
+
+function startRace(reduced: boolean, fig: HTMLElement, box: HTMLElement, canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')!;
   const nameEl = fig.querySelector<HTMLElement>('.race-name')!;
   const stepEl = fig.querySelector<HTMLElement>('.race-step')!;
@@ -614,64 +627,61 @@ export function initRace(reduced: boolean) {
     if (manual) kick();
   }
 
-  const family = getComputedStyle(document.documentElement).getPropertyValue('--mono');
-  (document.fonts?.load(`10px ${family}`) ?? Promise.resolve()).then(() => {
-    load(0);
-    if (!measure()) return;
-    restart();
-    pauseButton.hidden = reduced;
-    controls.hidden = false;
+  load(0);
+  if (!measure()) return;
+  restart();
+  pauseButton.hidden = reduced;
+  controls.hidden = false;
 
-    pauseButton.addEventListener('click', () => {
-      paused = !paused;
-      if (!paused) manualMorph = false;
-      pauseButton.textContent = paused ? 'Resume' : 'Pause';
-      if (paused) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-      kick();
-    });
-    controls.querySelector('[data-action="restart"]')!.addEventListener('click', () => restart());
-    controls.querySelector('[data-action="next"]')!.addEventListener('click', () => {
-      nextSurface();
-    });
+  pauseButton.addEventListener('click', () => {
+    paused = !paused;
+    if (!paused) manualMorph = false;
+    pauseButton.textContent = paused ? 'Resume' : 'Pause';
+    if (paused) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    kick();
+  });
+  controls.querySelector('[data-action="restart"]')!.addEventListener('click', () => restart());
+  controls.querySelector('[data-action="next"]')!.addEventListener('click', () => {
+    nextSurface();
+  });
 
-    new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      kick();
-    }).observe(box);
+  new IntersectionObserver(([e]) => {
+    seen = e.isIntersecting;
+    kick();
+  }).observe(box);
 
-    let size = `${box.clientWidth}x${box.clientHeight}`;
-    new ResizeObserver(() => {
-      const now = `${box.clientWidth}x${box.clientHeight}`;
-      if (now === size) return;
-      size = now;
-      if (measure()) kick();
-    }).observe(box);
+  let size = `${box.clientWidth}x${box.clientHeight}`;
+  new ResizeObserver(() => {
+    const now = `${box.clientWidth}x${box.clientHeight}`;
+    if (!box.clientWidth || now === size) return;
+    size = now;
+    if (measure()) kick();
+  }).observe(box);
 
-    // the theme can change from the toggle or from the system
-    const repaint = () => {
-      paint();
-      kick();
-    };
-    new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint);
+  // the theme can change from the toggle or from the system
+  const repaint = () => {
+    paint();
+    kick();
+  };
+  new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint);
 
-    canvas.addEventListener('pointermove', (e) => {
-      pointer = e.pointerType === 'mouse' ? [e.offsetX * dpr, e.offsetY * dpr] : null;
-      if (reduced || paused) frame(performance.now(), 0);
-    });
-    canvas.addEventListener('pointerleave', () => {
-      pointer = null;
-      if (reduced || paused) frame(performance.now(), 0);
-    });
-    canvas.addEventListener('click', (e) => {
-      const p = pickAt(e.offsetX * dpr, e.offsetY * dpr);
-      const tapped = e instanceof PointerEvent && e.pointerType
-        ? e.pointerType === 'touch'
-        : matchMedia('(pointer: coarse)').matches;
-      if (p) restart(p, tapped);
-    });
+  canvas.addEventListener('pointermove', (e) => {
+    pointer = e.pointerType === 'mouse' ? [e.offsetX * dpr, e.offsetY * dpr] : null;
+    if (reduced || paused) frame(performance.now(), 0);
+  });
+  canvas.addEventListener('pointerleave', () => {
+    pointer = null;
+    if (reduced || paused) frame(performance.now(), 0);
+  });
+  canvas.addEventListener('click', (e) => {
+    const p = pickAt(e.offsetX * dpr, e.offsetY * dpr);
+    const tapped = e instanceof PointerEvent && e.pointerType
+      ? e.pointerType === 'touch'
+      : matchMedia('(pointer: coarse)').matches;
+    if (p) restart(p, tapped);
   });
 }
