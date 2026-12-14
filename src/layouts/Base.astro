@@ -117,13 +117,12 @@ const nav = [
     <header class="masthead">
       <div class="wrap masthead-row">
         <a class="wordmark" href={home ? '#top' : '/'} aria-label={home ? 'Fenil Ramoliya, back to top' : 'Fenil Ramoliya'}>
-          <span class="night">Fenil Ramoliya</span>
-          <svg class="day monogram" viewBox="0 0 58 36" fill="currentColor" aria-hidden="true">
+          <svg class="monogram" viewBox="0 0 58 36" fill="currentColor" aria-hidden="true">
             <path d="M0 2h25v7H8v6h14v7H8v12H0zM28 2h14c15 0 17 16 6 21l8 11h-10l-7-10h-3v10h-8zm8 7v8h6c6 0 6-8 0-8z"/>
           </svg>
         </a>
-        <span class="day local-time">India <time></time></span>
-        <button class="day menu" type="button" aria-expanded="false" aria-controls="navigation">Menu</button>
+        <span class="local-time">India <time></time></span>
+        <button class="menu" type="button" aria-expanded="false" aria-controls="navigation">Menu</button>
         <nav id="navigation" aria-label={home ? 'Sections' : 'Site'}>
           <ul>
             {

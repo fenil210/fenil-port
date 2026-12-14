@@ -8,7 +8,9 @@ const root = document.documentElement;
 const theme = document.querySelector<HTMLButtonElement>('.theme');
 if (theme) {
   theme.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
-  theme.addEventListener('click', () => {
+  let transition: ViewTransition | undefined;
+  theme.addEventListener('click', (event) => {
+    transition?.skipTransition();
     const light = root.dataset.theme !== 'light';
     const next = light ? 'light' : 'dark';
     // Keep the reader in the same section when the diagrams and archives reflow.
@@ -29,10 +31,8 @@ if (theme) {
         window.scrollBy({ top: rect.top - top, behavior: 'instant' });
       }
     }
-    if (light && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const rect = theme.getBoundingClientRect();
-      root.style.setProperty('--switch-origin', `${rect.left + rect.width / 2}px ${rect.top + rect.height / 2}px`);
-      document.startViewTransition(apply);
+    if (event.detail && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      transition = document.startViewTransition(apply);
     } else {
       apply();
     }
